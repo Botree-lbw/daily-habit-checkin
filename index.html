@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#efebe5">
+  <title>日日 - 习惯打卡</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #4f4c48;
+      --muted: #88837d;
+      --line: #e2ddd6;
+      --paper: #fbfaf7;
+      --canvas: #efebe5;
+      --green: #829b83;
+      --green-dark: #657b68;
+      --green-pale: #e7ede4;
+      --coral: #c99991;
+      --gold: #cdbb87;
+      --lavender: #b1b2c7;
+      --shadow: 0 18px 45px rgb(84 76 67 / 10%);
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(115deg, #ebe6df 0%, #f2eee9 42%, #eeedf0 72%, #e7ece4 100%);
+    }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgb(130 155 131 / 36%);
+      outline-offset: 3px;
+    }
+
+    .icon-library {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 32px 22px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(145deg, var(--coral), #bda693);
+      border: 1px solid rgb(255 255 255 / 65%);
+      border-radius: 50%;
+      box-shadow: 0 6px 15px rgb(168 133 119 / 18%);
+    }
+
+    .brand-mark .icon { width: 22px; height: 22px; }
+    .brand-name {
+      color: #57534e;
+      font-family: "STSong", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .brand-subtitle {
+      margin-left: 1px;
+      color: #a39b92;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .header-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #8e8880;
+      font-size: 13px;
+    }
+
+    .header-note .icon { width: 17px; height: 17px; color: var(--coral); }
+
+    main {
+      width: min(100% - 40px, 820px);
+      margin: 48px auto 80px;
+    }
+
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .date-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 15px;
+      color: #8c867f;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .date-label .icon { width: 16px; height: 16px; color: var(--coral); }
+
+    h1 {
+      margin: 0;
+      color: #4b4945;
+      font-family: "STSong", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .intro-caption {
+      margin: 12px 0 0;
+      color: #938d85;
+      font-size: 14px;
+      line-height: 1.6;
+      letter-spacing: 0;
+    }
+
+    .day-mark {
+      display: grid;
+      flex: 0 0 auto;
+      width: 76px;
+      height: 76px;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(145deg, #c99a93, #b8a48c);
+      border: 1px solid rgb(255 255 255 / 60%);
+      border-radius: 22px 22px 22px 7px;
+      box-shadow: 0 10px 24px rgb(181 145 129 / 17%);
+      transform: rotate(3deg);
+    }
+
+    .day-mark .icon { width: 34px; height: 34px; }
+
+    .summary {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 177px;
+      padding: 48px 34px 27px;
+      overflow: hidden;
+      background: rgb(250 249 246 / 83%);
+      border: 1px solid rgb(255 255 255 / 72%);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .summary::before,
+    .summary::after {
+      position: absolute;
+      top: 18px;
+      width: 9px;
+      height: 9px;
+      content: "";
+      border-radius: 50%;
+    }
+
+    .summary::before {
+      left: 22px;
+      background: #d3a29b;
+      box-shadow: 18px 0 #d2bf84, 36px 0 #a9baa8;
+    }
+
+    .summary::after {
+      right: 25px;
+      width: 34px;
+      height: 5px;
+      background: #e3dfd8;
+      border-radius: 99px;
+    }
+
+    .summary-copy { min-width: 0; }
+
+    .summary-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: #7d887b;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .summary-eyebrow .icon { width: 17px; height: 17px; color: var(--coral); }
+
+    .summary-number {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .summary-number strong {
+      color: #625f59;
+      font-family: "STSong", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      font-size: 50px;
+      font-weight: 600;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-number span {
+      color: #938d85;
+      font-size: 15px;
+    }
+
+    .progress-track {
+      width: min(330px, 62vw);
+      height: 6px;
+      margin-top: 20px;
+      overflow: hidden;
+      background: #e3e2d9;
+      border-radius: 99px;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--coral), var(--green));
+      border-radius: inherit;
+      transition: width 260ms ease;
+    }
+
+    .progress-message {
+      margin: 10px 0 0;
+      color: #938d85;
+      font-size: 12px;
+    }
+
+    .progress-ring {
+      position: relative;
+      display: grid;
+      flex: 0 0 auto;
+      width: 112px;
+      height: 112px;
+      place-items: center;
+      color: var(--green-dark);
+    }
+
+    .progress-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .progress-ring circle { fill: none; stroke-width: 7; }
+    .progress-ring .ring-track { stroke: #e3e4dc; }
+    .progress-ring .ring-value {
+      stroke: var(--green);
+      stroke-linecap: round;
+      stroke-dasharray: 276.46;
+      stroke-dashoffset: 276.46;
+      transition: stroke-dashoffset 260ms ease;
+    }
+
+    .ring-content { display: grid; gap: 1px; place-items: center; }
+    .ring-content strong {
+      color: #687369;
+      font-family: "STSong", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-content span { color: #9a948c; font-size: 11px; }
+
+    .habits-section { margin-top: 38px; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: #57534e;
+      font-family: "STSong", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .habit-total {
+      display: inline-grid;
+      min-width: 25px;
+      height: 25px;
+      padding: 0 7px;
+      place-items: center;
+      color: #7d887b;
+      background: #e4ebe2;
+      border-radius: 99px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .add-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 15px;
+      color: #fffdf9;
+      background: var(--coral);
+      border: 1px solid rgb(255 255 255 / 45%);
+      border-radius: 99px;
+      box-shadow: 0 7px 16px rgb(181 145 129 / 18%);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .add-button:hover { background: #b68178; transform: translateY(-1px); }
+    .add-button .icon { width: 17px; height: 17px; }
+
+    .habit-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      min-height: 82px;
+      padding: 14px 18px;
+      background: rgb(251 250 247 / 86%);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 6px 19px rgb(92 83 72 / 5%);
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .habit-item:hover { border-color: #d1c9bd; transform: translateY(-1px); }
+    .habit-item.is-done { background: rgb(243 247 240 / 92%); border-color: #c4d0c1; }
+
+    .habit-icon {
+      display: grid;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 60%);
+      border-radius: 13px;
+    }
+
+    .habit-icon .icon { width: 22px; height: 22px; }
+    .tone-water { color: #718e8a; background: #e5efed; }
+    .tone-move { color: #b8837a; background: #f4e8e3; }
+    .tone-read { color: #a19060; background: #f2eee0; }
+    .tone-learn { color: #8889a4; background: #ebebf2; }
+    .tone-life { color: #789076; background: #e8efe5; }
+
+    .habit-copy { flex: 1; min-width: 0; }
+
+    .habit-name {
+      overflow: hidden;
+      margin: 0;
+      color: #5b5853;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .is-done .habit-name { color: #778178; }
+
+    .habit-category {
+      margin: 4px 0 0;
+      color: #a19b93;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .habit-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .icon-button {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      place-items: center;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .remove-button { color: #aaa39b; }
+    .remove-button:hover { color: #b27c74; background: #f7ece8; }
+    .remove-button .icon { width: 18px; height: 18px; }
+
+    .check-button {
+      width: 42px;
+      height: 42px;
+      color: #89948b;
+      background: #fbfaf7;
+      border: 1.5px solid #d6d8cf;
+    }
+
+    .check-button .icon { width: 20px; height: 20px; opacity: 0; transform: scale(.75); transition: opacity 160ms ease, transform 160ms ease; }
+    .check-button:hover { color: var(--green-dark); border-color: #a1b3a1; transform: scale(1.04); }
+    .is-done .check-button { color: #fff; background: var(--green); border-color: var(--green); }
+    .is-done .check-button .icon { opacity: 1; transform: scale(1); }
+
+    .empty-state {
+      display: grid;
+      min-height: 185px;
+      padding: 28px;
+      place-items: center;
+      background: rgb(251 250 247 / 68%);
+      border: 1px dashed #d1c9bd;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .empty-state[hidden] { display: none; }
+    .empty-state .icon { width: 28px; height: 28px; color: var(--green-dark); }
+    .empty-state p { margin: 10px 0 0; color: #938d85; font-size: 14px; }
+
+    .footer-note {
+      margin: 22px 0 0;
+      color: #a19b93;
+      font-size: 12px;
+      letter-spacing: 0;
+      text-align: center;
+    }
+
+    dialog {
+      width: min(100% - 32px, 420px);
+      padding: 0;
+      color: var(--ink);
+      background: #f9f7f3;
+      border: 1px solid #e3ddd4;
+      border-radius: 8px;
+      box-shadow: 0 24px 80px rgb(84 76 67 / 22%);
+    }
+
+    dialog::backdrop { background: rgb(78 70 61 / 38%); backdrop-filter: blur(2px); }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 22px 15px;
+      border-bottom: 1px solid #e7e0d7;
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      color: #57534e;
+      font-family: "STSong", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .dialog-close { color: #958d85; }
+    .dialog-close:hover { color: var(--ink); background: #eee9e2; }
+
+    .habit-form { display: grid; gap: 17px; padding: 21px 22px 22px; }
+    .form-field { display: grid; gap: 8px; }
+    .form-field label { color: #756f68; font-size: 13px; font-weight: 600; }
+
+    .form-field input, .form-field select {
+      width: 100%;
+      height: 45px;
+      padding: 0 12px;
+      color: #5b5853;
+      background: #fdfcf9;
+      border: 1px solid #ddd7ce;
+      border-radius: 5px;
+    }
+
+    .form-field input::placeholder { color: #aaa39b; }
+    .form-field select { cursor: pointer; }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 3px;
+    }
+
+    .secondary-button {
+      min-height: 40px;
+      padding: 0 14px;
+      color: #807970;
+      background: #f0ece6;
+      border: 1px solid #e4ddd4;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .form-actions .add-button { min-height: 40px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @media (max-width: 600px) {
+      .site-header { padding: 18px 20px; }
+      .header-note { gap: 6px; font-size: 12px; }
+      main { width: min(100% - 32px, 760px); margin: 30px auto 52px; }
+      .intro { margin-bottom: 22px; }
+      h1 { font-size: 28px; }
+      .intro-caption { max-width: 290px; font-size: 13px; }
+      .day-mark { width: 58px; height: 58px; border-radius: 18px 18px 18px 5px; }
+      .day-mark .icon { width: 27px; height: 27px; }
+      .summary { min-height: 150px; padding: 21px 20px; }
+      .summary-number strong { font-size: 42px; }
+      .progress-track { width: min(270px, 58vw); margin-top: 16px; }
+      .progress-ring { width: 82px; height: 82px; }
+      .progress-ring .ring-value, .progress-ring .ring-track { stroke-width: 8; }
+      .ring-content strong { font-size: 19px; }
+      .habits-section { margin-top: 27px; }
+      .habit-item { gap: 12px; min-height: 76px; padding: 12px; }
+      .habit-icon { width: 42px; height: 42px; border-radius: 13px; }
+      .habit-actions { gap: 5px; }
+      .icon-button { width: 38px; height: 38px; }
+    }
+
+    @media (max-width: 390px) {
+      .site-header { padding-right: 16px; padding-left: 16px; }
+      main { width: calc(100% - 28px); }
+      .brand-subtitle { display: none; }
+      .summary { gap: 12px; padding: 18px 15px; }
+      .progress-ring { width: 70px; height: 70px; }
+      .progress-ring .icon { width: 18px; height: 18px; }
+      .summary-number strong { font-size: 38px; }
+      .habit-item { gap: 9px; padding-right: 9px; padding-left: 9px; }
+      .habit-actions { gap: 1px; }
+      .remove-button { width: 34px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></symbol>
+    <symbol id="icon-water" viewBox="0 0 24 24"><path d="M12 3s7 7.2 7 12a7 7 0 1 1-14 0c0-4.8 7-12 7-12Z"/><path d="M9 16a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="icon-move" viewBox="0 0 24 24"><path d="M13 2 4.5 13h6l-.5 9 9-12h-6l.5-8Z"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 7v14M12 7C9 4.7 6 4 3 5v14c3-1 6-.3 9 2m0-14c3-2.3 6-3 9-2v14c-3-1-6-.3-9 2"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 8.7c0 5.1-8.8 11.2-8.8 11.2S3.2 13.8 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z"/></symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 10-6 8-16Z"/><path d="M4 21c3-5 7-8 12-11"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="日日习惯打卡首页">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg></span>
+      <span class="brand-name">日日</span>
+      <span class="brand-subtitle">A LITTLE EVERY DAY</span>
+    </a>
+    <div class="header-note">
+      <svg class="icon" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+      <span>慢慢来，也很好</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="date-label"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><span id="today-date"></span></p>
+        <h1 id="page-title">今天，也为自己做一点。</h1>
+        <p class="intro-caption">日子不必很快，每一步都算数。</p>
+      </div>
+      <div class="day-mark" aria-hidden="true"><svg class="icon"><use href="#icon-sparkle"/></svg></div>
+    </section>
+
+    <section class="summary" aria-labelledby="summary-title">
+      <div class="summary-copy">
+        <p class="summary-eyebrow" id="summary-title"><svg class="icon" aria-hidden="true"><use href="#icon-sparkle"/></svg>今日进度</p>
+        <p class="summary-number"><strong id="done-count">0</strong><span id="total-copy">/ 3 项完成</span></p>
+        <div class="progress-track" role="progressbar" aria-label="今日习惯完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill"></div>
+        </div>
+        <p class="progress-message" id="progress-message">从一件小事开始吧</p>
+      </div>
+      <div class="progress-ring" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle class="ring-track" cx="50" cy="50" r="44"/>
+          <circle class="ring-value" cx="50" cy="50" r="44"/>
+        </svg>
+        <div class="ring-content"><strong id="progress-percent">0%</strong><span>完成度</span></div>
+      </div>
+    </section>
+
+    <section class="habits-section" aria-labelledby="habits-title">
+      <div class="section-heading">
+        <h2 class="section-title" id="habits-title">我的习惯 <span class="habit-total" id="habit-total">3</span></h2>
+        <button class="add-button" id="open-form" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+          添加习惯
+        </button>
+      </div>
+      <ul class="habit-list" id="habit-list" aria-label="今日习惯列表"></ul>
+      <div class="empty-state" id="empty-state" hidden>
+        <div>
+          <svg class="icon" aria-hidden="true"><use href="#icon-leaf"/></svg>
+          <p>给今天添一件想坚持的小事吧。</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">每一个小小的完成，都值得记住。</p>
+  </main>
+
+  <dialog id="habit-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h2 id="dialog-title">添加一个习惯</h2>
+      <button class="icon-button dialog-close" id="close-form" type="button" aria-label="关闭">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+      </button>
+    </div>
+    <form class="habit-form" id="habit-form">
+      <div class="form-field">
+        <label for="habit-name-input">习惯名称</label>
+        <input id="habit-name-input" name="name" type="text" maxlength="30" placeholder="比如：散步 20 分钟" required autocomplete="off">
+      </div>
+      <div class="form-field">
+        <label for="habit-category">分类</label>
+        <select id="habit-category" name="category">
+          <option value="life">生活</option>
+          <option value="health">健康</option>
+          <option value="move">运动</option>
+          <option value="read">阅读</option>
+          <option value="learn">学习</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="secondary-button" id="cancel-form" type="button">取消</button>
+        <button class="add-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>添加习惯</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "riri-habits-v1";
+      const defaults = [
+        { id: "starter-water", name: "喝水", category: "health" },
+        { id: "starter-move", name: "运动", category: "move" },
+        { id: "starter-read", name: "读书", category: "read" }
+      ];
+      const categoryInfo = {
+        health: { label: "健康", icon: "water", tone: "water" },
+        move: { label: "运动", icon: "move", tone: "move" },
+        read: { label: "阅读", icon: "book", tone: "read" },
+        learn: { label: "学习", icon: "sparkle", tone: "learn" },
+        life: { label: "生活", icon: "leaf", tone: "life" }
+      };
+      function dateKey(date) {
+        return [
+          date.getFullYear(),
+          String(date.getMonth() + 1).padStart(2, "0"),
+          String(date.getDate()).padStart(2, "0")
+        ].join("-");
+      }
+
+      let todayKey = dateKey(new Date());
+      let midnightTimer;
+      let persistenceWarning = false;
+      const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
+        year: "numeric", month: "long", day: "numeric", weekday: "long"
+      });
+
+      const elements = {
+        date: document.querySelector("#today-date"),
+        doneCount: document.querySelector("#done-count"),
+        totalCopy: document.querySelector("#total-copy"),
+        progressBar: document.querySelector(".progress-track"),
+        progressFill: document.querySelector(".progress-fill"),
+        progressMessage: document.querySelector("#progress-message"),
+        progressPercent: document.querySelector("#progress-percent"),
+        ring: document.querySelector(".ring-value"),
+        total: document.querySelector("#habit-total"),
+        list: document.querySelector("#habit-list"),
+        empty: document.querySelector("#empty-state"),
+        dialog: document.querySelector("#habit-dialog"),
+        form: document.querySelector("#habit-form"),
+        nameInput: document.querySelector("#habit-name-input"),
+        categoryInput: document.querySelector("#habit-category")
+      };
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.habits) && saved.completions && typeof saved.completions === "object") {
+            const completions = Object.fromEntries(
+              Object.entries(saved.completions)
+                .filter(([, ids]) => Array.isArray(ids))
+                .map(([day, ids]) => [day, ids.filter(id => typeof id === "string")])
+            );
+            return {
+              habits: saved.habits.filter(habit => habit && typeof habit.id === "string" && typeof habit.name === "string"),
+              completions
+            };
+          }
+        } catch (error) {
+          // Fall back to the starter list if local data is unavailable or malformed.
+        }
+        return { habits: defaults.map(habit => ({ ...habit })), completions: {} };
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          persistenceWarning = false;
+        } catch (error) {
+          persistenceWarning = true;
+        }
+      }
+
+      function icon(name) {
+        return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+      }
+
+      function todayCompletions() {
+        const entries = state.completions[todayKey];
+        return Array.isArray(entries) ? entries : [];
+      }
+
+      function render() {
+        const now = new Date();
+        todayKey = dateKey(now);
+        const completed = new Set(todayCompletions());
+        const total = state.habits.length;
+        const done = state.habits.filter(habit => completed.has(habit.id)).length;
+        const percentage = total ? Math.round(done / total * 100) : 0;
+
+        elements.date.textContent = dateFormatter.format(now);
+        elements.doneCount.textContent = String(done);
+        elements.totalCopy.textContent = `/ ${total} 项完成`;
+        elements.total.textContent = String(total);
+        elements.progressFill.style.width = `${percentage}%`;
+        elements.progressBar.setAttribute("aria-valuenow", String(percentage));
+        elements.progressPercent.textContent = `${percentage}%`;
+        elements.ring.style.strokeDashoffset = String(276.46 * (1 - percentage / 100));
+        elements.progressMessage.textContent = persistenceWarning
+          ? "浏览器暂时无法保存数据，请检查存储设置"
+          : total === 0
+            ? "先添加一件想坚持的小事吧"
+            : done === total
+              ? "今天的习惯都完成啦，做得真好"
+              : done > 0
+                ? "很好，继续保持自己的节奏"
+                : "从一件小事开始吧";
+
+        elements.list.replaceChildren();
+        elements.empty.hidden = total !== 0;
+
+        for (const habit of state.habits) {
+          const info = categoryInfo[habit.category] || categoryInfo.life;
+          const isDone = completed.has(habit.id);
+          const item = document.createElement("li");
+          item.className = `habit-item${isDone ? " is-done" : ""}`;
+          item.innerHTML = `
+            <span class="habit-icon tone-${info.tone}">${icon(info.icon)}</span>
+            <div class="habit-copy">
+              <p class="habit-name"></p>
+              <p class="habit-category">${info.label}</p>
+            </div>
+            <div class="habit-actions">
+              <button class="icon-button remove-button" type="button" aria-label="删除习惯：${escapeAttribute(habit.name)}" title="删除习惯">${icon("trash")}</button>
+              <button class="icon-button check-button" type="button" aria-pressed="${isDone}" aria-label="${isDone ? "取消打卡" : "完成打卡"}：${escapeAttribute(habit.name)}" title="${isDone ? "取消打卡" : "完成打卡"}">${icon("check")}</button>
+            </div>`;
+          item.querySelector(".habit-name").textContent = habit.name;
+          item.querySelector(".check-button").addEventListener("click", () => toggleHabit(habit.id));
+          item.querySelector(".remove-button").addEventListener("click", () => removeHabit(habit.id));
+          elements.list.append(item);
+        }
+
+        window.clearTimeout(midnightTimer);
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        midnightTimer = window.setTimeout(render, Math.max(1000, nextMidnight.getTime() - now.getTime() + 1000));
+      }
+
+      function escapeAttribute(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function toggleHabit(id) {
+        const completed = new Set(todayCompletions());
+        if (completed.has(id)) completed.delete(id);
+        else completed.add(id);
+        state.completions[todayKey] = [...completed];
+        saveState();
+        render();
+      }
+
+      function removeHabit(id) {
+        state.habits = state.habits.filter(habit => habit.id !== id);
+        for (const day of Object.keys(state.completions)) {
+          state.completions[day] = state.completions[day].filter(doneId => doneId !== id);
+          if (state.completions[day].length === 0) delete state.completions[day];
+        }
+        saveState();
+        render();
+      }
+
+      document.querySelector("#open-form").addEventListener("click", () => {
+        elements.dialog.showModal();
+        requestAnimationFrame(() => elements.nameInput.focus());
+      });
+
+      function closeForm() {
+        elements.form.reset();
+        elements.dialog.close();
+      }
+
+      document.querySelector("#close-form").addEventListener("click", closeForm);
+      document.querySelector("#cancel-form").addEventListener("click", closeForm);
+
+      elements.form.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = elements.nameInput.value.trim();
+        if (!name) {
+          elements.nameInput.focus();
+          return;
+        }
+
+        state.habits.push({
+          id: `habit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          name,
+          category: elements.categoryInput.value
+        });
+        saveState();
+        render();
+        closeForm();
+        document.querySelector("#open-form").focus();
+      });
+
+      elements.dialog.addEventListener("click", event => {
+        if (event.target === elements.dialog) closeForm();
+      });
+
+      window.addEventListener("storage", event => {
+        if (event.key === STORAGE_KEY) {
+          state = loadState();
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
