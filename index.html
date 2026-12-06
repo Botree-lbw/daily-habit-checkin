@@ -534,6 +534,7 @@
 
     .habit-form { display: grid; gap: 17px; padding: 21px 22px 22px; }
     .form-field { display: grid; gap: 8px; }
+    .form-field[hidden] { display: none; }
     .form-field label { color: #756f68; font-size: 13px; font-weight: 600; }
 
     .form-field input, .form-field select {
@@ -722,7 +723,12 @@
           <option value="move">运动</option>
           <option value="read">阅读</option>
           <option value="learn">学习</option>
+          <option value="custom">自定义</option>
         </select>
+      </div>
+      <div class="form-field" id="custom-category-field" hidden>
+        <label for="custom-category-input">自定义分类名称</label>
+        <input id="custom-category-input" name="custom-category" type="text" maxlength="20" placeholder="比如：专注" autocomplete="off">
       </div>
       <div class="form-actions">
         <button class="secondary-button" id="cancel-form" type="button">取消</button>
@@ -778,7 +784,9 @@
         dialog: document.querySelector("#habit-dialog"),
         form: document.querySelector("#habit-form"),
         nameInput: document.querySelector("#habit-name-input"),
-        categoryInput: document.querySelector("#habit-category")
+        categoryInput: document.querySelector("#habit-category"),
+        customCategoryField: document.querySelector("#custom-category-field"),
+        customCategoryInput: document.querySelector("#custom-category-input")
       };
 
       function loadState() {
@@ -874,6 +882,9 @@
 
         for (const habit of state.habits) {
           const info = categoryInfo[habit.category] || categoryInfo.life;
+          const categoryLabel = habit.category === "custom" && typeof habit.customCategory === "string"
+            ? habit.customCategory
+            : info.label;
           const isDone = completed.has(habit.id);
           const item = document.createElement("li");
           item.className = `habit-item${isDone ? " is-done" : ""}`;
@@ -881,13 +892,14 @@
             <span class="habit-icon tone-${info.tone}">${icon(info.icon)}</span>
             <div class="habit-copy">
               <p class="habit-name"></p>
-              <p class="habit-category">${info.label}</p>
+              <p class="habit-category"></p>
             </div>
             <div class="habit-actions">
               <button class="icon-button remove-button" type="button" aria-label="删除习惯：${escapeAttribute(habit.name)}" title="删除习惯">${icon("trash")}</button>
               <button class="icon-button check-button" type="button" aria-pressed="${isDone}" aria-label="${isDone ? "取消打卡" : "完成打卡"}：${escapeAttribute(habit.name)}" title="${isDone ? "取消打卡" : "完成打卡"}">${icon("check")}</button>
             </div>`;
           item.querySelector(".habit-name").textContent = habit.name;
+          item.querySelector(".habit-category").textContent = categoryLabel;
           item.querySelector(".check-button").addEventListener("click", () => toggleHabit(habit.id));
           item.querySelector(".remove-button").addEventListener("click", () => removeHabit(habit.id));
           elements.list.append(item);
@@ -930,9 +942,18 @@
 
       function closeForm() {
         elements.form.reset();
+        updateCustomCategoryField();
         elements.dialog.close();
       }
 
+      function updateCustomCategoryField() {
+        const isCustom = elements.categoryInput.value === "custom";
+        elements.customCategoryField.hidden = !isCustom;
+        elements.customCategoryInput.required = isCustom;
+        if (!isCustom) elements.customCategoryInput.value = "";
+      }
+
+      elements.categoryInput.addEventListener("change", updateCustomCategoryField);
       document.querySelector("#close-form").addEventListener("click", closeForm);
       document.querySelector("#cancel-form").addEventListener("click", closeForm);
 
@@ -943,11 +964,18 @@
           elements.nameInput.focus();
           return;
         }
+        const category = elements.categoryInput.value;
+        const customCategory = elements.customCategoryInput.value.trim();
+        if (category === "custom" && !customCategory) {
+          elements.customCategoryInput.focus();
+          return;
+        }
 
         state.habits.push({
           id: `habit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           name,
-          category: elements.categoryInput.value
+          category,
+          ...(category === "custom" ? { customCategory } : {})
         });
         saveState();
         render();
