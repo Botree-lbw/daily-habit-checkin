@@ -275,6 +275,23 @@
       font-size: 12px;
     }
 
+    .weekly-progress { width: min(100%, 330px); margin-top: 18px; }
+    .weekly-label { margin: 0 0 8px; color: #7d887b; font-size: 12px; font-weight: 600; }
+    .weekly-track {
+      width: 100%;
+      height: 5px;
+      overflow: hidden;
+      background: #e3e2d9;
+      border-radius: 99px;
+    }
+    .weekly-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      border-radius: inherit;
+      transition: width 260ms ease;
+    }
+
     .progress-ring {
       position: relative;
       display: grid;
@@ -574,6 +591,7 @@
       .summary { min-height: 150px; padding: 21px 20px; }
       .summary-number strong { font-size: 42px; }
       .progress-track { width: min(270px, 58vw); margin-top: 16px; }
+      .weekly-progress { max-width: 270px; margin-top: 16px; }
       .progress-ring { width: 82px; height: 82px; }
       .progress-ring .ring-value, .progress-ring .ring-track { stroke-width: 8; }
       .ring-content strong { font-size: 19px; }
@@ -592,6 +610,7 @@
       .progress-ring { width: 70px; height: 70px; }
       .progress-ring .icon { width: 18px; height: 18px; }
       .summary-number strong { font-size: 38px; }
+      .weekly-progress { max-width: 250px; }
       .habit-item { gap: 9px; padding-right: 9px; padding-left: 9px; }
       .habit-actions { gap: 1px; }
       .remove-button { width: 34px; }
@@ -647,6 +666,12 @@
           <div class="progress-fill"></div>
         </div>
         <p class="progress-message" id="progress-message">从一件小事开始吧</p>
+        <div class="weekly-progress">
+          <p class="weekly-label">本周完成情况</p>
+          <div class="weekly-track" role="progressbar" aria-label="本周习惯完成情况" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="weekly-fill"></div>
+          </div>
+        </div>
       </div>
       <div class="progress-ring" aria-hidden="true">
         <svg viewBox="0 0 100 100">
@@ -742,6 +767,8 @@
         totalCopy: document.querySelector("#total-copy"),
         progressBar: document.querySelector(".progress-track"),
         progressFill: document.querySelector(".progress-fill"),
+        weeklyProgressBar: document.querySelector(".weekly-track"),
+        weeklyProgressFill: document.querySelector(".weekly-fill"),
         progressMessage: document.querySelector("#progress-message"),
         progressPercent: document.querySelector("#progress-percent"),
         ring: document.querySelector(".ring-value"),
@@ -794,6 +821,25 @@
         return Array.isArray(entries) ? entries : [];
       }
 
+      function weeklyProgressPercent(now) {
+        const weekdayOffset = (now.getDay() + 6) % 7;
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - weekdayOffset);
+        const daysElapsed = weekdayOffset + 1;
+        const activeHabitIds = new Set(state.habits.map(habit => habit.id));
+        const possibleCount = activeHabitIds.size * daysElapsed;
+        if (!possibleCount) return 0;
+
+        let completedCount = 0;
+        for (let offset = 0; offset < daysElapsed; offset += 1) {
+          const day = new Date(monday);
+          day.setDate(monday.getDate() + offset);
+          const completed = new Set(state.completions[dateKey(day)] || []);
+          completedCount += [...completed].filter(id => activeHabitIds.has(id)).length;
+        }
+
+        return Math.round(completedCount / possibleCount * 100);
+      }
+
       function render() {
         const now = new Date();
         todayKey = dateKey(now);
@@ -801,6 +847,7 @@
         const total = state.habits.length;
         const done = state.habits.filter(habit => completed.has(habit.id)).length;
         const percentage = total ? Math.round(done / total * 100) : 0;
+        const weeklyPercentage = weeklyProgressPercent(now);
 
         elements.date.textContent = dateFormatter.format(now);
         elements.doneCount.textContent = String(done);
@@ -808,6 +855,8 @@
         elements.total.textContent = String(total);
         elements.progressFill.style.width = `${percentage}%`;
         elements.progressBar.setAttribute("aria-valuenow", String(percentage));
+        elements.weeklyProgressFill.style.width = `${weeklyPercentage}%`;
+        elements.weeklyProgressBar.setAttribute("aria-valuenow", String(weeklyPercentage));
         elements.progressPercent.textContent = `${percentage}%`;
         elements.ring.style.strokeDashoffset = String(276.46 * (1 - percentage / 100));
         elements.progressMessage.textContent = persistenceWarning
